@@ -870,7 +870,6 @@ SDL_AppResult SDLCALL SDL_AppIterate(void* appstate)
     Player_Update(&player, dt);
     Sky_Update(&sky, dt / 1000.0f);
     Input_Update(dt);
-    Sound_Update();
     Render();
     if (ticks - save_ticks >= SAVE_INTERVAL)
     {

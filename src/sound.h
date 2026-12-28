@@ -14,5 +14,4 @@ typedef enum Sound
 
 void Sound_Init();
 void Sound_Free();
-void Sound_Update();
 void Sound_Play(Sound sound);

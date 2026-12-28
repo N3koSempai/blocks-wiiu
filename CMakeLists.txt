@@ -19,10 +19,7 @@ set(ASSETS
     sounds/footstep05.wav
     sounds/footstep07.wav
     sounds/footstep08.wav
-    sounds/peaceful_days.wav
-    sounds/sand_castles.wav
     sounds/select_006.wav
-    sounds/summer_memories.wav
     textures/atlas.png
     textures/break.png
     textures/fly.png
