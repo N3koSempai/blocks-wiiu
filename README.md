@@ -52,7 +52,7 @@ WIIU_SDL3_DIR=/path/to/wiiu-sdl3-gx2 ./wiiu/build.sh
 
 ## Installing
 
-Copy the contents of `wiiu/dist/wiiu/` into the `wiiu/` folder of your SD card, so that the game ends up in `sd:/wiiu/apps/blocks/`. Start it from the Aroma menu. The `.wuhb` needs the other files in that folder.
+Download `blocks-wiiu.zip` from the [Releases](https://github.com/N3koSempai/blocks-wiiu/releases) page and extract it to the root of your SD card, so that the game ends up in `sd:/wiiu/apps/blocks/`. If you build it yourself, copy `wiiu/dist/wiiu/` to the root of the SD card instead. Start it from the Aroma menu. The `.wuhb` needs the other files in that folder.
 
 A log is written to `sd:/blocks_log.txt`.
 
