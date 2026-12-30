@@ -26,12 +26,22 @@ SDL_GPUShader* Shader_Load(SDL_GPUDevice* device, const char* name)
         entrypoint = "main0";
         file_extension = "msl";
     }
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
     else if (format & SDL_GPU_SHADERFORMAT_WGSL)
     {
         format = SDL_GPU_SHADERFORMAT_WGSL;
         entrypoint = "main";
         file_extension = "wgsl";
     }
+#endif
+#ifdef SDL_PLATFORM_WIIU
+    else if (format & SDL_GPU_SHADERFORMAT_PRIVATE)
+    {
+        format = SDL_GPU_SHADERFORMAT_PRIVATE;
+        entrypoint = "main";
+        file_extension = "gsh";
+    }
+#endif
     else
     {
         SDL_assert(false);
@@ -39,6 +49,14 @@ SDL_GPUShader* Shader_Load(SDL_GPUDevice* device, const char* name)
     char shader_path[512] = {0};
     char shader_json_path[512] = {0};
     SDL_snprintf(shader_path, sizeof(shader_path), "%s%s.%s", SDL_GetBasePath(), name, file_extension);
+#ifdef SDL_PLATFORM_WIIU
+    // One .gsh holds the vertex and fragment pair: "opaque.vert" and "opaque.frag" both load "opaque.gsh"
+    if (format == SDL_GPU_SHADERFORMAT_PRIVATE)
+    {
+        const char* dot = SDL_strrchr(name, '.');
+        SDL_snprintf(shader_path, sizeof(shader_path), "%s%.*s.gsh", SDL_GetBasePath(), (int) (dot - name), name);
+    }
+#endif
     SDL_snprintf(shader_json_path, sizeof(shader_json_path), "%s%s.json", SDL_GetBasePath(), name);
     size_t shader_size;
     size_t shader_json_size;

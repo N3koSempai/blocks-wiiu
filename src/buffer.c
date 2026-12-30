@@ -2,8 +2,36 @@
 
 #include "buffer.h"
 
+#ifdef SDL_PLATFORM_WIIU
+// The RPX format has no thread-local relocations, so keep the per-thread state in SDL's TLS
+typedef struct Upload
+{
+    SDL_GPUCommandBuffer* command_buffer;
+    SDL_GPUCopyPass* copy_pass;
+} Upload;
+
+static Upload* GetUpload()
+{
+    static SDL_TLSID id;
+    Upload* upload = SDL_GetTLS(&id);
+    if (!upload)
+    {
+        upload = SDL_calloc(1, sizeof(Upload));
+        if (!upload || !SDL_SetTLS(&id, upload, SDL_free))
+        {
+            SDL_Log("Failed to create upload state: %s", SDL_GetError());
+            SDL_assert_release(false);
+        }
+    }
+    return upload;
+}
+
+#define upload_command_buffer (GetUpload()->command_buffer)
+#define upload_copy_pass (GetUpload()->copy_pass)
+#else
 static _Thread_local SDL_GPUCommandBuffer* upload_command_buffer;
 static _Thread_local SDL_GPUCopyPass* upload_copy_pass;
+#endif
 
 void CPUBuffer_Init(CPUBuffer* buffer, SDL_GPUDevice* device, Uint32 stride)
 {

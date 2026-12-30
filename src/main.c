@@ -12,7 +12,17 @@
 #include "sound.h"
 #include "ui.inc"
 #include "world.h"
+#ifdef SDL_PLATFORM_WIIU
+#include "fps.h"
+#endif
 
+#ifdef SDL_PLATFORM_WIIU
+static const int WINDOW_WIDTH = 1280;
+static const int WINDOW_HEIGHT = 720;
+#else
+static const int WINDOW_WIDTH = 960;
+static const int WINDOW_HEIGHT = 720;
+#endif
 static const Uint64 SAVE_INTERVAL = 10000;
 static const Uint64 LOAD_INTERVAL = 500; // preload for 500 ms to avoid spawning inside of chunks
 #ifdef SDL_PLATFORM_EMSCRIPTEN
@@ -21,7 +31,7 @@ static const int MIP_LEVELS = 1;
 #else
 static const int MIP_LEVELS = 4;
 #endif
-#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS)
+#if defined(SDL_PLATFORM_ANDROID) || defined(SDL_PLATFORM_IOS) || defined(SDL_PLATFORM_WIIU)
 static const SDL_GPUSampleCount SAMPLE_COUNT = SDL_GPU_SAMPLECOUNT_1;
 static const SDL_GPUTextureFormat POSITION_FORMAT = SDL_GPU_TEXTUREFORMAT_R16G16B16A16_FLOAT;
 #elif defined(SDL_PLATFORM_EMSCRIPTEN)
@@ -465,13 +475,17 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
 #ifndef NDEBUG
     SDL_SetLogPriorities(SDL_LOG_PRIORITY_VERBOSE);
 #endif
+#ifdef SDL_PLATFORM_WIIU
+    Wiiu_LogInit();
+    SDL_Log("start");
+#endif
     SDL_SetAppMetadata("Blocks", NULL, NULL);
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
         SDL_Log("Failed to initialize SDL: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
-    window = SDL_CreateWindow("Blocks", 960, 720, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    window = SDL_CreateWindow("Blocks", WINDOW_WIDTH, WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!window)
     {
         SDL_Log("Failed to create window: %s", SDL_GetError());
@@ -481,7 +495,12 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, true);
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, true);
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, true);
+#ifdef SDL_GPU_SHADERFORMAT_WGSL
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN, true);
+#endif
+#ifdef SDL_PLATFORM_WIIU
+    SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN, true);
+#endif
     // TODO: Remove when SDL's WebGPU backend supports debug groups in render passes without debug mode
 #if !defined(NDEBUG) || defined(SDL_PLATFORM_EMSCRIPTEN)
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, true);
@@ -489,6 +508,7 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, false);
 #endif
     SDL_SetBooleanProperty(device_props, SDL_PROP_GPU_DEVICE_CREATE_FEATURE_CLIP_DISTANCE_BOOLEAN, false);
+    SDL_Log("init: SDL_CreateGPUDeviceWithProperties");
     device = SDL_CreateGPUDeviceWithProperties(device_props);
     SDL_DestroyProperties(device_props);
     if (!device)
@@ -501,6 +521,7 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
 #endif
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: SDL_ClaimWindowForGPUDevice");
     if (!SDL_ClaimWindowForGPUDevice(device, window))
     {
         SDL_Log("Failed to claim window: %s", SDL_GetError());
@@ -509,46 +530,55 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
     SDL_SetGPUSwapchainParameters(device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
     color_format = SDL_GetGPUSwapchainTextureFormat(device, window);
     depth_format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+    SDL_Log("init: CreateAtlas");
     if (!CreateAtlas())
     {
         SDL_Log("Failed to create atlas: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateButtons");
     if (!CreateButtons())
     {
         SDL_Log("Failed to create buttons: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateSamplers");
     if (!CreateSamplers())
     {
         SDL_Log("Failed to create samplers: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateOpaquePipeline");
     if (!CreateOpaquePipeline())
     {
         SDL_Log("Failed to create opaque pipeline: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateTransparentPipeline");
     if (!CreateTransparentPipeline())
     {
         SDL_Log("Failed to create transparent pipeline: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateSkyPipeline");
     if (!CreateSkyPipeline())
     {
         SDL_Log("Failed to create sky pipeline: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateRaycastPipeline");
     if (!CreateRaycastPipeline())
     {
         SDL_Log("Failed to create raycast pipeline: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: CreateUIPipeline");
     if (!CreateUIPipeline())
     {
         SDL_Log("Failed to create ui pipeline: %s", SDL_GetError());
         return SDL_APP_FAILURE;
     }
+    SDL_Log("init: Block_GetBuffer");
     block_buffer = Block_GetBuffer(device);
     if (!block_buffer)
     {
@@ -557,23 +587,33 @@ SDL_AppResult SDLCALL SDL_AppInit(void** appstate, int argc, char** argv)
     }
     SDL_FlashWindow(window, SDL_FLASH_BRIEFLY);
     SetWindowIcon();
+    SDL_Log("init: Sound_Init");
     Sound_Init();
+    SDL_Log("init: Save_Init");
     Save_Init();
     Input_Init(window);
     Sky_Load(&sky);
+    SDL_Log("init: World_Init");
     World_Init(device);
+    SDL_Log("init: Player_Load");
     Player_Load(&player);
     Sky_Update(&sky, 0.0f);
+    SDL_Log("init: World_Update");
     World_Update(&player.camera);
     last_ticks = SDL_GetTicks();
     save_ticks = last_ticks;
     load_ticks = last_ticks;
+    SDL_Log("init: done");
     return SDL_APP_CONTINUE;
 }
 
 void SDLCALL SDL_AppQuit(void* appstate, SDL_AppResult result)
 {
+    SDL_Log("quit: result %d", (int) result);
     SDL_HideWindow(window);
+#ifdef SDL_PLATFORM_WIIU
+    Fps_Free(device);
+#endif
     World_Free();
     Player_Save(&player);
     Sky_Save(&sky);
@@ -844,6 +884,9 @@ static void Render()
     RenderOpaquePass(command_buffer, swapchain_texture);
     RenderTransparentPass(command_buffer, swapchain_texture);
     RenderUIPass(command_buffer, swapchain_texture);
+#ifdef SDL_PLATFORM_WIIU
+    Fps_Draw(device, command_buffer, swapchain_texture, width, height);
+#endif
     SDL_SubmitGPUCommandBuffer(command_buffer);
 }
 

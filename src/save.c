@@ -70,6 +70,13 @@ bool Save_Init()
     char path[1024] = {0};
     SDL_snprintf(path, sizeof(path), "%s%s", pref_path, NAME);
     SDL_free(pref_path);
+#ifdef SDL_PLATFORM_WIIU
+    // SQLite takes "fs:/..." for a relative path. "fs" is the default device, so drop the prefix.
+    if (!SDL_strncmp(path, "fs:", 3))
+    {
+        SDL_memmove(path, path + 3, SDL_strlen(path + 3) + 1);
+    }
+#endif
     if (sqlite3_open(path, &handle))
     {
         SDL_Log("Failed to open %s database: %s", path, sqlite3_errmsg(handle));

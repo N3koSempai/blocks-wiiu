@@ -157,7 +157,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_RED_TORCH] =
     {
         .indices = {17, 17, 17, 17, 17, 17},
-        .light = {0, 0, 0, 236, 39, 63, 15},
+        .light = {.red = 236, .green = 39, .blue = 63, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -166,7 +166,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_GREEN_TORCH] =
     {
         .indices = {18, 18, 18, 18, 18, 18},
-        .light = {0, 0, 0, 90, 181, 82, 15},
+        .light = {.red = 90, .green = 181, .blue = 82, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -175,7 +175,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_BLUE_TORCH] =
     {
         .indices = {19, 19, 19, 19, 19, 19},
-        .light = {0, 0, 0, 51, 136, 222, 15},
+        .light = {.red = 51, .green = 136, .blue = 222, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -184,7 +184,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_YELLOW_TORCH] =
     {
         .indices = {20, 20, 20, 20, 20, 20},
-        .light = {0, 0, 0, 243, 168, 51, 15},
+        .light = {.red = 243, .green = 168, .blue = 51, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -193,7 +193,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_CYAN_TORCH] =
     {
         .indices = {21, 21, 21, 21, 21, 21},
-        .light = {0, 0, 0, 54, 197, 244, 15},
+        .light = {.red = 54, .green = 197, .blue = 244, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -202,7 +202,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_MAGENTA_TORCH] =
     {
         .indices = {22, 22, 22, 22, 22, 22},
-        .light = {0, 0, 0, 250, 110, 121, 15},
+        .light = {.red = 250, .green = 110, .blue = 121, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,
@@ -211,7 +211,7 @@ static const Material BLOCKS[BLOCK_COUNT] =
     [BLOCK_WHITE_TORCH] =
     {
         .indices = {23, 23, 23, 23, 23, 23},
-        .light = {0, 0, 0, 255, 255, 255, 15},
+        .light = {.red = 255, .green = 255, .blue = 255, .radius = 15},
         .is_opaque = true,
         .is_solid = false,
         .is_sprite = true,

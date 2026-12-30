@@ -1,105 +1,80 @@
-# Blocks
+# Blocks for Wii U
 
-Tiny Minecraft clone in C and HLSL using the new SDL3 GPU API ([click here to play](https://jsoulier.github.io/blocks/))
+A Wii U homebrew port of [**Blocks**](https://github.com/jsoulier/blocks), a tiny Minecraft-like game written in C and HLSL by [jsoulier](https://github.com/jsoulier).
 
-![](doc/image.png)
+It is ported with **SDL3** and its `SDL_gpu` API, using the GX2 backend from [wiiu-sdl3-gx2](https://github.com/N3koSempai/wiiu-sdl3-gx2). The game does not call GX2 directly.
 
-### Features
+All credit for the game goes to the original author. The original README is kept in [README.upstream.md](README.upstream.md). This port is based on upstream commit `64d3f22`.
 
-- Desktop, Web, and Android support
-- Keyboard and mouse, gamepad, and touch controls
-- Procedural world generation
-- Asynchronous chunk loading
-- Persistent worlds
-- Physics
-- Blocks and sprites
-- Basic lighting
-- Day and night cycle
-- Sound effects
+## Status
 
-### Building
+- Runs on a real Wii U (Aroma), at around 30 FPS.
+- An on-screen counter shows FPS, frame time and render resolution (the resolution is the one set for the TV in the console settings).
+- Not yet verified on hardware: world saving (a fix is included) and the resolution readout.
+- Not tested in Cemu.
 
-#### Windows
+## Known performance issue: torches
 
-```bash
-git clone https://github.com/jsoulier/blocks --recurse-submodules
-cd blocks
-mkdir build
-cd build
-cmake ..
-cmake --build . --parallel 8 --config Release
-cd bin
-./blocks.exe
-```
+The frame rate drops sharply when several torches are placed. **This comes from how the game itself computes lighting, not from the port**: for every pixel, the fragment shader loops over all the lights in the 3x3 chunks around it. The design is the same upstream, but its cost is much more noticeable on the Wii U's hardware. It has been left as it is.
 
-#### Linux
+## Changes made for the Wii U
 
-```bash
-git clone https://github.com/jsoulier/blocks --recurse-submodules
-cd blocks
-mkdir build
-cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-cmake --build . --parallel 8
-cd bin
-./blocks
-```
+- Precompiled `.gsh` shaders.
+- No MSAA, `RGBA16F` position buffer, 1280x720 window.
+- Big-endian fix for light colours.
+- A shader storage buffer `int3` split into three `int`, because the shader compiler rejects vector reads there.
+- `SDL_TLS` instead of `_Thread_local`.
+- Asset and save paths for the SD card, and small POSIX stubs for SQLite.
 
-#### Web
+Wii U build files are in [`wiiu/`](wiiu).
 
-Get [emsdk](https://emscripten.org/docs/getting_started/downloads.html)
+## Building
+
+Only tested on Linux. You need:
+
+- [devkitPro](https://devkitpro.org) with devkitPPC and wut.
+- A checkout of [wiiu-sdl3-gx2](https://github.com/N3koSempai/wiiu-sdl3-gx2) with the static library and the CafeGLSL compiler built. In that checkout:
+
+  ```bash
+  tools/fetch-externals.sh
+  tools/build-sdl.sh
+  tools/build-portlib.sh
+  tools/build-cafeglsl-wiiu.sh
+  ```
+
+- `spirv-cross`.
+
+Then, in this repository:
 
 ```bash
-git clone https://github.com/jsoulier/blocks --recurse-submodules
-cd blocks
-mkdir build
-cd build
-emcmake cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build . --parallel 8
-cd ..
-python server.py
+git switch main
+WIIU_SDL3_DIR=/path/to/wiiu-sdl3-gx2 ./wiiu/build.sh
 ```
 
-#### Android
+## Installing
 
-Open `android/` in Android Studio and press `Run`
+Copy the contents of `wiiu/dist/wiiu/` into the `wiiu/` folder of your SD card, so that the game ends up in `sd:/wiiu/apps/blocks/`. Start it from the Aroma menu. The `.wuhb` needs the other files in that folder.
 
-#### Shaders
+A log is written to `sd:/blocks_log.txt`.
 
-Shaders are precompiled.
-To build everything, add [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross) and [naga-cli](https://crates.io/crates/naga-cli) to your path
+## Controls (GamePad)
 
-### Controls
+| Input | Action |
+|---|---|
+| Left stick / Right stick | Move / Look |
+| B | Jump, or fly up |
+| A | Fly down |
+| X | Toggle flying |
+| ZR / ZL | Break / Place block |
+| L / R | Change block |
+| Right stick click | Pick block |
+| Left stick click | Sprint |
+| Y | Reset time of day |
 
-#### Keyboard and Mouse
+## License
 
-- `WASDEQ` to move
-- `Space` to jump
-- `F5` to toggle fly
-- `Escape` to unfocus
-- `Left Click` to break a block
-- `Middle Click` to select a block
-- `Right Click` to place a block
-- `Scroll` to change blocks
-- `F11` to toggle fullscreen
-- `LControl` to sprint
-- `T` to reset the time of day
+The original game is released into the public domain ([Unlicense](LICENSE.txt)), and so are the changes in this port.
 
-#### Touch
+Third-party code keeps its own license: [jsmn](lib/jsmn/jsmn.h) (MIT), [stb](lib/stb) and [SQLite](lib/sqlite3) (see their headers), SDL3 and wiiu-sdl3-gx2 (zlib).
 
-- Left side of the screen to move
-- Right side of the screen to look
-
-#### Gamepad
-
-- `Left Stick` to move
-- `Right Stick` to look
-- `X` to jump or fly up
-- `Circle` to fly down
-- `Triangle` to toggle fly
-- `R2` to break a block
-- `R3` to select a block
-- `L2` to place a block
-- `L1/R1` to change blocks
-- `L3` to sprint 
-- `Square` to reset the time of day
+This is an unofficial homebrew project, not affiliated with or endorsed by Nintendo, Mojang or Microsoft.
