@@ -10,8 +10,9 @@ All credit for the game goes to the original author. The original README is kept
 
 - Runs on a real Wii U (Aroma), at around 30 FPS.
 - An on-screen counter shows FPS, frame time and render resolution (the resolution is the one set for the TV in the console settings).
-- Not yet verified on hardware: world saving (a fix is included) and the resolution readout.
-- Not tested in Cemu.
+- **World saving does not work yet**: SQLite fails to create its schema, so changes to the world are lost on exit.
+- Not yet verified on hardware: the resolution readout and the self-contained `.wuhb`.
+- In Cemu it boots, but the terrain was not drawn in the one test made.
 
 ## Known performance issue: torches
 
@@ -52,7 +53,7 @@ WIIU_SDL3_DIR=/path/to/wiiu-sdl3-gx2 ./wiiu/build.sh
 
 ## Installing
 
-Download `blocks-wiiu.zip` from the [Releases](https://github.com/N3koSempai/blocks-wiiu/releases) page and extract it to the root of your SD card, so that the game ends up in `sd:/wiiu/apps/blocks/`. If you build it yourself, copy `wiiu/dist/wiiu/` to the root of the SD card instead. Start it from the Aroma menu. The `.wuhb` needs the other files in that folder.
+Download `blocks.wuhb` from the [Releases](https://github.com/N3koSempai/blocks-wiiu/releases) page (or build it: it is created at `wiiu/dist/blocks.wuhb`), copy it to `sd:/wiiu/apps/` and start it from the Aroma menu. It is self-contained: no other files are needed.
 
 A log is written to `sd:/blocks_log.txt`.
 

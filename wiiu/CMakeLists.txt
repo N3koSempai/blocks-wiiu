@@ -33,4 +33,4 @@ target_compile_options(blocks PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/compa
 target_link_libraries(blocks PRIVATE SDL3::SDL3 m)
 
 wut_create_rpx(blocks)
-wut_create_wuhb(blocks NAME "Blocks" SHORTNAME "Blocks")
+wut_create_wuhb(blocks CONTENT "${CMAKE_CURRENT_BINARY_DIR}/content" NAME "Blocks" SHORTNAME "Blocks")
