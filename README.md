@@ -47,7 +47,6 @@ Only tested on Linux. You need:
 Then, in this repository:
 
 ```bash
-git switch main
 WIIU_SDL3_DIR=/path/to/wiiu-sdl3-gx2 ./wiiu/build.sh
 ```
 
