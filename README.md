@@ -1,6 +1,6 @@
 # Blocks for Wii U
 
-A Wii U homebrew port of [**Blocks**](https://github.com/jsoulier/blocks), a tiny Minecraft-like game written in C and HLSL by [jsoulier](https://github.com/jsoulier).
+[**Blocks**](https://github.com/jsoulier/blocks), a voxel sandbox game written in C and HLSL by [jsoulier](https://github.com/jsoulier), running on Wii U as a native homebrew application.
 
 It is ported with **SDL3** and its `SDL_gpu` API, using the GX2 backend from [wiiu-sdl3-gx2](https://github.com/N3koSempai/wiiu-sdl3-gx2). The game does not call GX2 directly.
 
@@ -8,15 +8,13 @@ All credit for the game goes to the original author. The original README is kept
 
 ## Status
 
-- Runs on a real Wii U (Aroma), at around 30 FPS.
-- An on-screen counter shows FPS, frame time and render resolution (the resolution is the one set for the TV in the console settings).
-- **World saving does not work yet**: SQLite fails to create its schema, so changes to the world are lost on exit.
-- Not yet verified on hardware: the resolution readout and the self-contained `.wuhb`.
-- In Cemu it boots, but the terrain was not drawn in the one test made.
+- Runs on Wii U (Aroma) at around 30 FPS.
+- On-screen counter with FPS, frame time and render resolution (the resolution follows the console's TV setting).
+- Current limitation: world saving is not functional, so changes to the world are lost on exit.
 
-## Known performance issue: torches
+## Performance with torches
 
-The frame rate drops sharply when several torches are placed. **This comes from how the game itself computes lighting, not from the port**: for every pixel, the fragment shader loops over all the lights in the 3x3 chunks around it. The design is the same upstream, but its cost is much more noticeable on the Wii U's hardware. It has been left as it is.
+The frame rate drops when several torches are placed. This comes from how the game computes lighting: for every pixel, the fragment shader loops over all the lights in the surrounding 3x3 chunks. The design is the same as upstream, and its cost is more noticeable on the Wii U.
 
 ## Changes made for the Wii U
 
@@ -31,7 +29,7 @@ Wii U build files are in [`wiiu/`](wiiu).
 
 ## Building
 
-Only tested on Linux. You need:
+Build on Linux. You need:
 
 - [devkitPro](https://devkitpro.org) with devkitPPC and wut.
 - A checkout of [wiiu-sdl3-gx2](https://github.com/N3koSempai/wiiu-sdl3-gx2) with the static library and the CafeGLSL compiler built. In that checkout:
@@ -77,4 +75,4 @@ The original game is released into the public domain ([Unlicense](LICENSE.txt)),
 
 Third-party code keeps its own license: [jsmn](lib/jsmn/jsmn.h) (MIT), [stb](lib/stb) and [SQLite](lib/sqlite3) (see their headers), SDL3 and wiiu-sdl3-gx2 (zlib).
 
-This is an unofficial homebrew project, not affiliated with or endorsed by Nintendo, Mojang or Microsoft.
+Unofficial homebrew, for testing only.
